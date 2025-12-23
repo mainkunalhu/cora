@@ -7,6 +7,9 @@ type RootStackParamList = {
   ['single-community']: {
     id: string;
   };
+  ['edit-community']: {
+    id: string;
+  };
 };
 
 export type NavigationProp = NativeStackNavigationProp<RootStackParamList>;

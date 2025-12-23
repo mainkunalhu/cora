@@ -1,6 +1,6 @@
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import React, { useState } from 'react';
-import { useRoute } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import BackButton from '../../../components/back-button';
 import { FullErrorScreen } from '../../../components/error-screens';
 import { useQuery } from '@tanstack/react-query';
@@ -20,10 +20,12 @@ import { Colors, Fonts } from '../../../themes';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../../store/store';
 import Lucide from '@react-native-vector-icons/lucide';
+import { NavigationProp } from '../../../types/navigation-types';
 
 const SingleCommunityScreen = () => {
   const route = useRoute();
   const insets = useSafeAreaInsets();
+  const navigation = useNavigation<NavigationProp>();
   const user = useSelector((state: RootState) => state.user);
   const { id } = (route.params as { id: string }) || { id: null };
 
@@ -38,6 +40,7 @@ const SingleCommunityScreen = () => {
       : data?.members.includes(user.user?.uid || '')
       ? true
       : false;
+  const isAuthorId = data?.authorId === user.user?.uid;
   const [joinedState, setJoinedState] = useState(isJoined);
 
   const handleJoinedPress = async () => {
@@ -53,6 +56,11 @@ const SingleCommunityScreen = () => {
         setJoinedState(true);
       }
     }
+  };
+  const handleEditPress = () => {
+    navigation.navigate('edit-community', {
+      id,
+    });
   };
   const handleCreate = () => {};
 
@@ -87,19 +95,36 @@ const SingleCommunityScreen = () => {
                 <Text style={styles.stats}>
                   Total Members {data.members.length}
                 </Text>
-                <Pressable
-                  onPress={handleJoinedPress}
-                  style={[styles.btn, !joinedState && styles.notSelectedBtn]}
-                >
-                  <Text
-                    style={[
-                      styles.btnText,
-                      !joinedState && styles.notSelectedBtnText,
-                    ]}
+                <View style={styles.btns}>
+                  <Pressable
+                    onPress={handleJoinedPress}
+                    style={[styles.btn, !joinedState && styles.notSelectedBtn]}
                   >
-                    {joinedState ? 'Joined' : 'Join'}
-                  </Text>
-                </Pressable>
+                    <Text
+                      style={[
+                        styles.btnText,
+                        !joinedState && styles.notSelectedBtnText,
+                      ]}
+                    >
+                      {joinedState ? 'Joined' : 'Join'}
+                    </Text>
+                  </Pressable>
+                  {isAuthorId && (
+                    <Pressable
+                      onPress={handleEditPress}
+                      style={[styles.btn, joinedState && styles.notSelectedBtn]}
+                    >
+                      <Text
+                        style={[
+                          styles.btnText,
+                          joinedState && styles.notSelectedBtnText,
+                        ]}
+                      >
+                        {'Edit'}
+                      </Text>
+                    </Pressable>
+                  )}
+                </View>
               </View>
             </View>
           }
@@ -167,5 +192,9 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: responsiveFontSize(4),
     right: responsiveFontSize(3),
+  },
+  btns: {
+    flexDirection: 'row',
+    gap: responsiveFontSize(2),
   },
 });
