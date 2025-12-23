@@ -3,7 +3,7 @@ import React from 'react';
 
 const HomeScreen = () => {
   return (
-    <View>
+    <View style={{ flex: 1, backgroundColor: 'red' }}>
       <Text>HomeScreen</Text>
     </View>
   );

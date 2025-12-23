@@ -20,6 +20,8 @@ import { storeUserSession } from '../../../utils/auth-storage';
 import { loginSuccess } from '../../../store/reducers/user';
 import { CommonActions, useNavigation } from '@react-navigation/native';
 import { NavigationProp } from '../../../types/navigation-types';
+import { CreateUser, getUserInfo } from '../../../services/users';
+import { UserType } from '../../../types/users';
 
 const GoogleLoginSection = ({
   handleLoading,
@@ -55,6 +57,28 @@ const GoogleLoginSection = ({
             };
 
             await storeUserSession(userData);
+
+            const userToCreate: UserType = {
+              id: userInfo.uid,
+              name:
+                userInfo.displayName || userInfo.email?.split('@')[0] || 'User',
+              email: userInfo.email || '',
+              profileImg: userInfo.photoURL || '',
+              communityPosts: [],
+              communitys: [],
+              createdCommunity: [],
+              points: 0,
+              followingCounts: 0,
+              followersCounts: 0,
+              following: [],
+            };
+
+            const existingUser = await getUserInfo(userInfo.uid);
+
+            if (!existingUser) {
+              await CreateUser(userToCreate);
+            }
+
             dispatch(loginSuccess(userData));
             navigation.dispatch(
               CommonActions.reset({

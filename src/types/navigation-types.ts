@@ -3,6 +3,10 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 type RootStackParamList = {
   auth: undefined;
   tabs: undefined;
+  ['create-community']: undefined;
+  ['single-community']: {
+    id: string;
+  };
 };
 
 export type NavigationProp = NativeStackNavigationProp<RootStackParamList>;

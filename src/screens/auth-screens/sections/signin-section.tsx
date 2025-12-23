@@ -15,6 +15,8 @@ import { Colors, Fonts } from '../../../themes';
 import { storeUserSession } from '../../../utils/auth-storage';
 import { loginSuccess } from '../../../store/reducers/user';
 import { NavigationProp } from '../../../types/navigation-types';
+import { UserType } from '../../../types/users';
+import { CreateUser } from '../../../services/users';
 
 type SignUpFormData = {
   fullName: string;
@@ -61,6 +63,20 @@ const SignInSection = ({
           photoURL: response.user.photoURL,
         };
 
+        const newUser: UserType = {
+          id: response.user.uid,
+          name: data.fullName,
+          email: data.email,
+          profileImg: '',
+          communityPosts: [],
+          communitys: [],
+          createdCommunity: [],
+          following: [],
+          points: 0,
+          followingCounts: 0,
+          followersCounts: 0,
+        };
+        await CreateUser(newUser);
         await storeUserSession(userData);
         dispatch(loginSuccess(userData));
         navigation.dispatch(

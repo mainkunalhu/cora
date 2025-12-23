@@ -6,6 +6,8 @@ import { useDispatch } from 'react-redux';
 import { useEffect } from 'react';
 import { retrieveUserSession } from '../utils/auth-storage';
 import { loginSuccess, stopLoading } from '../store/reducers/user';
+import CreateCommunityScreen from '../screens/community-screen/community/create-community';
+import SingleCommunityScreen from '../screens/community-screen/community/single-community-screen';
 
 const Stack = createNativeStackNavigator();
 
@@ -34,6 +36,10 @@ export default function RootStack() {
       <Stack.Screen name="splash" component={SplashScreen} />
       <Stack.Screen name="auth" component={MainAuthScreen} />
       <Stack.Screen name="tabs" component={TabScreens} />
+
+      {/* community */}
+      <Stack.Screen name="create-community" component={CreateCommunityScreen} />
+      <Stack.Screen name="single-community" component={SingleCommunityScreen} />
     </Stack.Navigator>
   );
 }

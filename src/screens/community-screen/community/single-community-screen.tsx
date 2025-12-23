@@ -1,0 +1,171 @@
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useState } from 'react';
+import { useRoute } from '@react-navigation/native';
+import BackButton from '../../../components/back-button';
+import { FullErrorScreen } from '../../../components/error-screens';
+import { useQuery } from '@tanstack/react-query';
+import {
+  getCommunityInfo,
+  JoinCommunity,
+  LeaveCommunity,
+} from '../../../services/community';
+import { FullLoadingScreen } from '../../../components/loading-screens';
+import {
+  responsiveFontSize,
+  responsiveWidth,
+} from 'react-native-responsive-dimensions';
+import HeaderCard from '../../../components/ui/header-card';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Colors, Fonts } from '../../../themes';
+import { useSelector } from 'react-redux';
+import { RootState } from '../../../store/store';
+import Lucide from '@react-native-vector-icons/lucide';
+
+const SingleCommunityScreen = () => {
+  const route = useRoute();
+  const insets = useSafeAreaInsets();
+  const user = useSelector((state: RootState) => state.user);
+  const { id } = (route.params as { id: string }) || { id: null };
+
+  const { data, status } = useQuery({
+    queryKey: ['community', id],
+    queryFn: () => getCommunityInfo(id),
+  });
+
+  const isJoined =
+    data?.authorId === user.user?.uid
+      ? true
+      : data?.members.includes(user.user?.uid || '')
+      ? true
+      : false;
+  const [joinedState, setJoinedState] = useState(isJoined);
+
+  const handleJoinedPress = async () => {
+    if (data?.authorId === user.user?.uid) {
+      return;
+    }
+    if (user.user?.uid && data?.id) {
+      if (isJoined) {
+        await LeaveCommunity(user.user.uid, data.id);
+        setJoinedState(false);
+      } else {
+        await JoinCommunity(user.user.uid, data.id);
+        setJoinedState(true);
+      }
+    }
+  };
+  const handleCreate = () => {};
+
+  if (status === 'pending') {
+    return (
+      <>
+        <BackButton />
+        <FullLoadingScreen />
+      </>
+    );
+  }
+
+  if (data) {
+    return (
+      <View style={styles.flex}>
+        <BackButton />
+        {joinedState && (
+          <Pressable style={styles.createBtn} onPress={handleCreate}>
+            <Lucide
+              name="square-plus"
+              size={responsiveFontSize(6)}
+              color={Colors.highlight}
+            />
+          </Pressable>
+        )}
+        <FlatList
+          ListHeaderComponent={
+            <View style={[{ paddingTop: insets.top + responsiveFontSize(6) }]}>
+              <HeaderCard subTitle="Community" title={data.name} />
+              <View style={styles.headerContainer}>
+                <Text style={styles.description}>{data.description}</Text>
+                <Text style={styles.stats}>
+                  Total Members {data.members.length}
+                </Text>
+                <Pressable
+                  onPress={handleJoinedPress}
+                  style={[styles.btn, !joinedState && styles.notSelectedBtn]}
+                >
+                  <Text
+                    style={[
+                      styles.btnText,
+                      !joinedState && styles.notSelectedBtnText,
+                    ]}
+                  >
+                    {joinedState ? 'Joined' : 'Join'}
+                  </Text>
+                </Pressable>
+              </View>
+            </View>
+          }
+          data={null}
+          renderItem={null}
+        />
+      </View>
+    );
+  }
+
+  return (
+    <>
+      <BackButton />
+      <FullErrorScreen />
+    </>
+  );
+};
+
+export default SingleCommunityScreen;
+
+const styles = StyleSheet.create({
+  flex: {
+    flex: 1,
+    backgroundColor: Colors.background,
+    position: 'relative',
+  },
+  headerContainer: {
+    gap: responsiveFontSize(1.5),
+    paddingHorizontal: responsiveWidth(6),
+  },
+  description: {
+    fontFamily: Fonts.medium,
+    fontSize: responsiveFontSize(1.5),
+    color: Colors.textSecondary,
+  },
+  stats: {
+    fontFamily: Fonts.semibold,
+    fontSize: responsiveFontSize(1.5),
+    color: Colors.highlight,
+  },
+
+  btn: {
+    backgroundColor: Colors.highlight,
+    borderRadius: responsiveFontSize(10),
+    width: responsiveFontSize(20),
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: responsiveFontSize(1.2),
+  },
+  btnText: {
+    fontFamily: Fonts.bold,
+    fontSize: responsiveFontSize(2),
+    color: Colors.background,
+  },
+
+  notSelectedBtn: {
+    backgroundColor: Colors.background,
+    borderWidth: responsiveFontSize(0.4),
+    borderColor: Colors.highlight,
+  },
+  notSelectedBtnText: {
+    color: Colors.highlight,
+  },
+  createBtn: {
+    position: 'absolute',
+    bottom: responsiveFontSize(4),
+    right: responsiveFontSize(3),
+  },
+});
