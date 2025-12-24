@@ -25,6 +25,10 @@ type RootStackParamList = {
   ['user-profile-screen']: {
     id: string;
   };
+  ['single-chat']: {
+    userName: string;
+    userId: string;
+  };
 };
 
 export type NavigationProp = NativeStackNavigationProp<RootStackParamList>;

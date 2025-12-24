@@ -76,6 +76,7 @@ export async function getUserPosts(postIds: string[]) {
 
 /**
  * --- SOCIAL: FOLLOW ---
+ * We add the CURRENT user's ID into the TARGET user's 'following' array.
  */
 export async function FollowUser(currentUserId: string, targetUserId: string) {
   const currentUserRef = usersColl.doc(currentUserId);
@@ -83,12 +84,15 @@ export async function FollowUser(currentUserId: string, targetUserId: string) {
 
   try {
     await firestore().runTransaction(async transaction => {
-      transaction.update(currentUserRef, {
-        followingCounts: firestore.FieldValue.increment(1),
-        following: firestore.FieldValue.arrayUnion(targetUserId),
-      });
+      // 1. Update the person being followed (The Target)
       transaction.update(targetUserRef, {
         followersCounts: firestore.FieldValue.increment(1),
+        following: firestore.FieldValue.arrayUnion(currentUserId), // Adding YOU to THEIR list
+      });
+
+      // 2. Update the person doing the following (You)
+      transaction.update(currentUserRef, {
+        followingCounts: firestore.FieldValue.increment(1),
       });
     });
     return { success: true };
@@ -100,6 +104,7 @@ export async function FollowUser(currentUserId: string, targetUserId: string) {
 
 /**
  * --- SOCIAL: UNFOLLOW ---
+ * We remove the CURRENT user's ID from the TARGET user's 'following' array.
  */
 export async function UnfollowUser(
   currentUserId: string,
@@ -110,12 +115,15 @@ export async function UnfollowUser(
 
   try {
     await firestore().runTransaction(async transaction => {
-      transaction.update(currentUserRef, {
-        followingCounts: firestore.FieldValue.increment(-1),
-        following: firestore.FieldValue.arrayRemove(targetUserId),
-      });
+      // 1. Update the person being unfollowed (The Target)
       transaction.update(targetUserRef, {
         followersCounts: firestore.FieldValue.increment(-1),
+        following: firestore.FieldValue.arrayRemove(currentUserId), // Removing YOU from THEIR list
+      });
+
+      // 2. Update the person doing the unfollowing (You)
+      transaction.update(currentUserRef, {
+        followingCounts: firestore.FieldValue.increment(-1),
       });
     });
     return { success: true };
