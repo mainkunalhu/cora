@@ -10,6 +10,9 @@ import CreateCommunityScreen from '../screens/community-screen/community/create-
 import SingleCommunityScreen from '../screens/community-screen/community/single-community-screen';
 import EditCommunitScreen from '../screens/community-screen/community/edit-community-screen';
 import CreateCommunityPostScreen from '../screens/community-screen/community-posts/create-community-post';
+import SingleCommunityPostScreen from '../screens/community-screen/community-posts/single-community-post-screen';
+import EditCommunityPost from '../screens/community-screen/community-posts/edit-community-post';
+import UserProfileScreen from '../screens/profile-screens/user-profile-screen';
 
 const Stack = createNativeStackNavigator();
 
@@ -47,6 +50,14 @@ export default function RootStack() {
         name="create-community-post"
         component={CreateCommunityPostScreen}
       />
+      <Stack.Screen
+        name="single-community-post"
+        component={SingleCommunityPostScreen}
+      />
+      <Stack.Screen name="edit-community-post" component={EditCommunityPost} />
+
+      {/* user-profile */}
+      <Stack.Screen name="user-profile-screen" component={UserProfileScreen} />
     </Stack.Navigator>
   );
 }

@@ -1,8 +1,8 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Dimensions, StyleSheet, Text, View, Pressable } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 import { Lucide } from '@react-native-vector-icons/lucide';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { useQuery } from '@tanstack/react-query';
 import { responsiveFontSize } from 'react-native-responsive-dimensions';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -12,11 +12,20 @@ import { Colors, Fonts } from '../../themes';
 import { FullLoadingScreen } from '../../components/loading-screens';
 import { FullErrorScreen } from '../../components/error-screens';
 import TabsContainer from './tabs/tabs-container';
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
+import { GOOGLE_LOGIN_WEB_TOKEN } from '@env';
+import Auth from '@react-native-firebase/auth';
+import { CommonActions, useNavigation } from '@react-navigation/native';
+import { NavigationProp } from '../../types/navigation-types';
+import { clearUserSession } from '../../utils/auth-storage';
+import { logoutSuccess } from '../../store/reducers/user';
 
 const { width } = Dimensions.get('screen');
 
 const ProfileScreen = () => {
   const insets = useSafeAreaInsets();
+  const navigation = useNavigation<NavigationProp>();
+  const dispatch = useDispatch();
   const { user } = useSelector((state: RootState) => state.user);
   const userId = user?.uid || '';
 
@@ -25,6 +34,28 @@ const ProfileScreen = () => {
     queryFn: () => getUserInfo(userId),
     enabled: !!userId,
   });
+
+  useEffect(() => {
+    GoogleSignin.configure({
+      webClientId: GOOGLE_LOGIN_WEB_TOKEN,
+    });
+  }, []);
+  const handleLogOut = async () => {
+    try {
+      await GoogleSignin.signOut();
+      await Auth().signOut();
+      await clearUserSession();
+      dispatch(logoutSuccess());
+      navigation.dispatch(
+        CommonActions.reset({
+          index: 0,
+          routes: [{ name: 'splash' }],
+        }),
+      );
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
   if (status === 'pending') return <FullLoadingScreen />;
 
@@ -41,9 +72,10 @@ const ProfileScreen = () => {
 
           <Pressable
             style={[styles.editPill, { top: insets.top + width * 0.2 }]}
+            onPress={handleLogOut}
           >
-            <Text style={styles.editPillText}>Edit Profile</Text>
-            <Lucide name="pencil" size={14} color={Colors.background} />
+            <Text style={styles.editPillText}>Logout</Text>
+            <Lucide name="log-out" size={14} color={Colors.background} />
           </Pressable>
 
           {/* 3. AVATAR */}

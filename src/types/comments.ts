@@ -5,6 +5,7 @@ export interface CommentsType {
   postId: string;
   content: string;
   upVotesCounts: number;
+  upVotesCandidates: string[];
   isReply: boolean;
   parentId?: string;
   createdAt: any;

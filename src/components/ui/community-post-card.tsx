@@ -1,5 +1,5 @@
 import { Dimensions, Pressable, StyleSheet, Text, View } from 'react-native';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { CommunityPostType } from '../../types/community-post';
 import { responsiveFontSize } from 'react-native-responsive-dimensions';
 import { Colors, Fonts } from '../../themes';
@@ -11,10 +11,13 @@ import {
   DownVoteCommunityPost,
   UpVoteCommunityPost,
 } from '../../services/community-post';
+import { useNavigation } from '@react-navigation/native';
+import { NavigationProp } from '../../types/navigation-types';
 
 const { width } = Dimensions.get('screen');
 
 const CommunityPostCard = ({ item }: { item: CommunityPostType }) => {
+  const navigation = useNavigation<NavigationProp>();
   const user = useSelector((state: RootState) => state.user.user);
 
   const initialLikedState =
@@ -43,18 +46,28 @@ const CommunityPostCard = ({ item }: { item: CommunityPostType }) => {
     }
   };
 
-  return (
-    <Pressable
-      style={styles.container}
-      onPress={() => console.log('Navigate to Post Detail')}
-    >
-      <Text style={styles.title} numberOfLines={2}>
-        {item.title}
-      </Text>
+  useEffect(() => {
+    setLiked(item.upVotesCandidates?.includes(user?.uid || '') || false);
+    setVoteCount(item.upVotes || 0);
+  }, [item, user?.uid]);
 
-      <Text style={styles.desc} numberOfLines={2}>
-        {item.description}
-      </Text>
+  return (
+    <View style={styles.container}>
+      <Pressable
+        onPress={() =>
+          navigation.navigate('single-community-post', {
+            id: item.id,
+          })
+        }
+      >
+        <Text style={styles.title} numberOfLines={2}>
+          {item.title}
+        </Text>
+
+        <Text style={styles.desc} numberOfLines={2}>
+          {item.description}
+        </Text>
+      </Pressable>
 
       <View style={styles.footer}>
         <View style={styles.interactionRow}>
@@ -87,9 +100,19 @@ const CommunityPostCard = ({ item }: { item: CommunityPostType }) => {
         </View>
 
         {/* AUTHOR NAME / OPTIONAL */}
-        <Text style={styles.authorText}>by {item.authorName}</Text>
+        <Pressable
+          onPress={() => {
+            if (user?.uid !== item.userId) {
+              navigation.navigate('user-profile-screen', {
+                id: item.userId,
+              });
+            }
+          }}
+        >
+          <Text style={styles.authorText}>by {item.authorName}</Text>
+        </Pressable>
       </View>
-    </Pressable>
+    </View>
   );
 };
 

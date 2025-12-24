@@ -1,5 +1,12 @@
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
-import React, { useState } from 'react';
+import {
+  ActivityIndicator,
+  FlatList,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import React, { useEffect, useState } from 'react';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import BackButton from '../../../components/back-button';
 import {
@@ -37,6 +44,7 @@ const SingleCommunityScreen = () => {
   const navigation = useNavigation<NavigationProp>();
   const user = useSelector((state: RootState) => state.user);
   const { id } = (route.params as { id: string }) || { id: null };
+  const [isJoining, setIsJoining] = useState(false);
 
   const { data, status } = useQuery({
     queryKey: ['community', id],
@@ -58,16 +66,24 @@ const SingleCommunityScreen = () => {
   const [joinedState, setJoinedState] = useState(isJoined);
 
   const handleJoinedPress = async () => {
-    if (data?.authorId === user.user?.uid) {
+    if (data?.authorId === user.user?.uid || isJoining) {
       return;
     }
+
     if (user.user?.uid && data?.id) {
-      if (isJoined) {
-        await LeaveCommunity(user.user.uid, data.id);
-        setJoinedState(false);
-      } else {
-        await JoinCommunity(user.user.uid, data.id);
-        setJoinedState(true);
+      setIsJoining(true); // Start loading
+      try {
+        if (joinedState) {
+          await LeaveCommunity(user.user.uid, data.id);
+          setJoinedState(false);
+        } else {
+          await JoinCommunity(user.user.uid, data.id);
+          setJoinedState(true);
+        }
+      } catch (error) {
+        console.error('Action failed', error);
+      } finally {
+        setIsJoining(false);
       }
     }
   };
@@ -81,6 +97,14 @@ const SingleCommunityScreen = () => {
       communityId: id,
     });
   };
+
+  useEffect(() => {
+    if (data && user.user?.uid) {
+      const isOwner = data.authorId === user.user.uid;
+      const isMember = data.members.includes(user.user.uid);
+      setJoinedState(isOwner || isMember);
+    }
+  }, [data, user.user?.uid]);
 
   if (status === 'pending') {
     return (
@@ -116,16 +140,30 @@ const SingleCommunityScreen = () => {
                 <View style={styles.btns}>
                   <Pressable
                     onPress={handleJoinedPress}
-                    style={[styles.btn, !joinedState && styles.notSelectedBtn]}
+                    disabled={isJoining} // Disable button while processing
+                    style={[
+                      styles.btn,
+                      !joinedState && styles.notSelectedBtn,
+                      isJoining && { opacity: 0.7 }, // Slight fade when disabled
+                    ]}
                   >
-                    <Text
-                      style={[
-                        styles.btnText,
-                        !joinedState && styles.notSelectedBtnText,
-                      ]}
-                    >
-                      {joinedState ? 'Joined' : 'Join'}
-                    </Text>
+                    {isJoining ? (
+                      <ActivityIndicator
+                        size="small"
+                        color={
+                          joinedState ? Colors.background : Colors.highlight
+                        }
+                      />
+                    ) : (
+                      <Text
+                        style={[
+                          styles.btnText,
+                          !joinedState && styles.notSelectedBtnText,
+                        ]}
+                      >
+                        {joinedState ? 'Joined' : 'Join'}
+                      </Text>
+                    )}
                   </Pressable>
                   {isAuthorId && (
                     <Pressable

@@ -13,6 +13,18 @@ type RootStackParamList = {
   ['create-community-post']: {
     communityId: string;
   };
+  ['single-community-post']: {
+    id: string;
+  };
+  ['edit-community-post']: {
+    id: string;
+  };
+  ['edit-community-post']: {
+    id: string;
+  };
+  ['user-profile-screen']: {
+    id: string;
+  };
 };
 
 export type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
