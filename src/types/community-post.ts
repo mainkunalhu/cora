@@ -1,4 +1,6 @@
-export interface CommunityPost {
+import { FirebaseFirestoreTypes } from '@react-native-firebase/firestore';
+
+export interface CommunityPostType {
   id: string;
   communityId: string;
   userId: string;
@@ -6,6 +8,9 @@ export interface CommunityPost {
   title: string;
   description: string;
   upVotes: number;
+  upVotesCandidates: string[]; // ids array
   commentsCounts: number;
-  createdAt: any;
+  createdAt:
+    | FirebaseFirestoreTypes.FieldValue
+    | FirebaseFirestoreTypes.Timestamp;
 }

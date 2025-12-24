@@ -9,6 +9,7 @@ import { loginSuccess, stopLoading } from '../store/reducers/user';
 import CreateCommunityScreen from '../screens/community-screen/community/create-community';
 import SingleCommunityScreen from '../screens/community-screen/community/single-community-screen';
 import EditCommunitScreen from '../screens/community-screen/community/edit-community-screen';
+import CreateCommunityPostScreen from '../screens/community-screen/community-posts/create-community-post';
 
 const Stack = createNativeStackNavigator();
 
@@ -42,6 +43,10 @@ export default function RootStack() {
       <Stack.Screen name="create-community" component={CreateCommunityScreen} />
       <Stack.Screen name="single-community" component={SingleCommunityScreen} />
       <Stack.Screen name="edit-community" component={EditCommunitScreen} />
+      <Stack.Screen
+        name="create-community-post"
+        component={CreateCommunityPostScreen}
+      />
     </Stack.Navigator>
   );
 }

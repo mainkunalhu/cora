@@ -2,14 +2,20 @@ import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import React, { useState } from 'react';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import BackButton from '../../../components/back-button';
-import { FullErrorScreen } from '../../../components/error-screens';
+import {
+  FullErrorScreen,
+  SmallErrorScreen,
+} from '../../../components/error-screens';
 import { useQuery } from '@tanstack/react-query';
 import {
   getCommunityInfo,
   JoinCommunity,
   LeaveCommunity,
 } from '../../../services/community';
-import { FullLoadingScreen } from '../../../components/loading-screens';
+import {
+  FullLoadingScreen,
+  SmallLoadingScreen,
+} from '../../../components/loading-screens';
 import {
   responsiveFontSize,
   responsiveWidth,
@@ -21,6 +27,9 @@ import { useSelector } from 'react-redux';
 import { RootState } from '../../../store/store';
 import Lucide from '@react-native-vector-icons/lucide';
 import { NavigationProp } from '../../../types/navigation-types';
+import { getPostsByCommunity } from '../../../services/community-post';
+import CommunityPostCard from '../../../components/ui/community-post-card';
+import { SmallEmptyListScreen } from '../../../components/empty-list';
 
 const SingleCommunityScreen = () => {
   const route = useRoute();
@@ -32,6 +41,11 @@ const SingleCommunityScreen = () => {
   const { data, status } = useQuery({
     queryKey: ['community', id],
     queryFn: () => getCommunityInfo(id),
+  });
+
+  const { data: posts, status: postStatus } = useQuery({
+    queryKey: ['community-post', id],
+    queryFn: () => getPostsByCommunity(id),
   });
 
   const isJoined =
@@ -62,7 +76,11 @@ const SingleCommunityScreen = () => {
       id,
     });
   };
-  const handleCreate = () => {};
+  const handleCreate = () => {
+    navigation.navigate('create-community-post', {
+      communityId: id,
+    });
+  };
 
   if (status === 'pending') {
     return (
@@ -128,8 +146,19 @@ const SingleCommunityScreen = () => {
               </View>
             </View>
           }
-          data={null}
-          renderItem={null}
+          ListEmptyComponent={
+            postStatus === 'pending' ? (
+              <SmallLoadingScreen />
+            ) : postStatus === 'error' ? (
+              <SmallErrorScreen />
+            ) : (
+              <SmallEmptyListScreen />
+            )
+          }
+          data={posts?.data || []}
+          renderItem={({ item }) => {
+            return <CommunityPostCard item={item} key={item.id} />;
+          }}
         />
       </View>
     );
@@ -192,6 +221,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: responsiveFontSize(4),
     right: responsiveFontSize(3),
+    zIndex: 100,
   },
   btns: {
     flexDirection: 'row',

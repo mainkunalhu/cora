@@ -7,6 +7,7 @@ import { getCreatedCommunities } from '../../../../services/community';
 import { SmallLoadingScreen } from '../../../../components/loading-screens';
 import { SmallErrorScreen } from '../../../../components/error-screens';
 import SingleCommunityCard from '../../../../components/ui/communit-card';
+import { SmallEmptyListScreen } from '../../../../components/empty-list';
 
 const CommunityTabs = () => {
   const user = useSelector((state: RootState) => state.user);
@@ -22,6 +23,8 @@ const CommunityTabs = () => {
           <SmallLoadingScreen />
         ) : status === 'error' ? (
           <SmallErrorScreen />
+        ) : data.length <= 0 ? (
+          <SmallEmptyListScreen />
         ) : null
       }
       data={data || []}
